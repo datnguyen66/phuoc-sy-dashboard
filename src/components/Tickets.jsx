@@ -1,0 +1,20 @@
+import {useState} from 'react';import {ScanLine,Loader2,Upload} from 'lucide-react';
+import {samples,pname} from '../data/mock';import {ProjectSelect} from './ui';
+const pct=t=>Math.round((t.kl/t.prev-1)*100);
+const Tag=({t})=>pct(t)>5?<span className="rounded px-2 py-1 bg-amber-100 text-amber-800 text-sm">Cảnh báo: Vượt định mức {pct(t)}% so với chuyến trước</span>:<span className="rounded px-2 py-1 bg-emerald-100 text-emerald-800 text-sm">Hợp lệ - Khớp định mức</span>;
+const money=n=>Math.round(n).toLocaleString('vi-VN')+' đ';
+export default function Tickets({tickets,addTicket}){
+ const [pick,setPick]=useState(null),[img,setImg]=useState(''),[res,setRes]=useState(null),[busy,setBusy]=useState(false),[f,setF]=useState(''),[q,setQ]=useState(''),[only,setOnly]=useState(false);
+ const choose=(k,url='')=>{setPick(k);setImg(url);setRes(null)};
+ const scan=()=>{setBusy(true);setTimeout(()=>{const t={...samples[pick],ngay:'30/12'};setRes(t);addTicket(t);setBusy(false)},1200)};
+ const s=pick&&samples[pick];
+ const shown=tickets.filter(t=>(!f||t.da===f)&&(!only||pct(t)>5)&&(t.so+t.xe+t.loai).toLowerCase().includes(q.toLowerCase()));
+ return <div className="space-y-4"><div className="grid lg:grid-cols-2 gap-4">
+  <div className="card space-y-3"><h2 className="font-semibold">Phiếu cân / hóa đơn</h2>
+   <div className="flex flex-wrap gap-2"><button className="chip" disabled={busy} onClick={()=>choose('ok')}>Phiếu hợp lệ</button><button className="chip" disabled={busy} onClick={()=>choose('bad')}>Phiếu nghi ngờ lệch định mức</button>
+   <label className="chip cursor-pointer inline-flex gap-1"><Upload size={16}/>Tải ảnh<input type="file" accept="image/*" hidden onChange={e=>e.target.files[0]&&choose('ok',URL.createObjectURL(e.target.files[0]))}/></label></div>
+   <div className="border-2 border-dashed rounded-lg p-4 min-h-40 text-sm">{img?<><img src={img} alt="Phiếu đã tải" className="max-h-48 mx-auto"/><p className="text-amber-700 mt-2">Bản demo không đọc ảnh thật; kết quả lấy từ phiếu mẫu.</p></>:s?<div className="max-w-xs mx-auto bg-amber-50 p-3"><p className="font-bold text-center">PHIẾU CÂN XE</p><p>Số: {s.so}</p><p>Xe: {s.xe}</p><p>Hàng: {s.loai}</p><p>Khối lượng hàng: {s.kl} {s.unit}</p></div>:<p className="text-slate-500 text-center">Chọn phiếu mẫu hoặc tải ảnh</p>}</div>
+   <button className="btn" disabled={!pick||busy} onClick={scan}>{busy?<Loader2 size={16} className="animate-spin"/>:<ScanLine size={16}/>}{busy?'Đang quét…':'Quét OCR & Đối chiếu'}</button></div>
+  <div className="card"><h2 className="font-semibold mb-2">Kết quả đối chiếu</h2>{res?<><Tag t={res}/><dl className="grid grid-cols-2 gap-2 text-sm mt-3">{[['Số phiếu',res.so],['Biển số xe',res.xe],['Loại vật liệu',res.loai],['Khối lượng cân',`${res.kl} ${res.unit}`],['Chuyến trước',`${res.prev} ${res.unit}`],['Đơn giá',money(res.gia)],['Thành tiền',money(res.gia*res.kl)],['Dự án nhận',pname(res.da)]].map(([k,v])=><div key={k}><dt className="text-slate-500">{k}</dt><dd className="font-semibold">{v}</dd></div>)}</dl></>:<p className="text-sm text-slate-500">Các trường sẽ tự điền sau khi quét.</p>}</div></div>
+  <div className="card overflow-x-auto"><div className="flex flex-wrap gap-2 mb-2 items-center"><h2 className="font-semibold mr-auto">Lịch sử phiếu cân</h2><input className="inp" placeholder="Tìm số phiếu, biển số, vật liệu" value={q} onChange={e=>setQ(e.target.value)}/><ProjectSelect all value={f} onChange={setF}/><label className="text-sm flex gap-1"><input type="checkbox" checked={only} onChange={e=>setOnly(e.target.checked)}/>Chỉ cảnh báo</label></div>
+   <table className="w-full text-sm whitespace-nowrap"><thead><tr className="text-left text-slate-500">{['Ngày','Số phiếu','Biển số','Vật liệu','Khối lượng','Dự án','Đối chiếu'].map(h=><th key={h} className="py-2 pr-4">{h}</th>)}</tr></thead><tbody>{shown.map(t=><tr key={t.so} className="border-t">{[t.ngay,t.so,t.xe,t.loai,`${t.kl} ${t.unit}`,pname(t.da),<Tag t={t}/>].map((c,i)=><td key={i} className="py-2 pr-4">{c}</td>)}</tr>)}</tbody></table>{!shown.length&&<p className="text-sm text-slate-500">Không có phiếu khớp bộ lọc.</p>}</div></div>}
