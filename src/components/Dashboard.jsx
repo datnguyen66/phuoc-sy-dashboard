@@ -1,15 +1,18 @@
 import {ResponsiveContainer as R,ComposedChart,Bar,Line,XAxis,YAxis,Tooltip,Legend,PieChart,Pie,Cell} from 'recharts';
-import {projects,costs,alerts} from '../data/mock';
-const colors=['#0F172A','#2563EB','#F59E0B','#94A3B8'];
-export default function Dashboard({tickets,done,approve}){
+import {useState} from 'react';import {projects,costs} from '../data/mock';
+import Approvals from './Approvals';import Simulator from './Simulator';
+const colors=['#6366F1','#2563EB','#F59E0B','#94A3B8'];
+export default function Dashboard({tickets,list,approve,approvals,decide,pending}){
+ const [sim,setSim]=useState(false);
  const build=projects.filter(p=>p.real);
  const total=projects.reduce((s,p)=>s+p.value,0);
  const avg=build.reduce((s,p)=>s+p.real,0)/build.length;
- const flagged=tickets.filter(t=>t.kl/t.prev-1>0.05&&t.ngay==='30/12').map(t=>({id:t.so,level:'Cao',title:`Phiếu ${t.so} vượt định mức`,detail:`Xe ${t.xe}, ${t.loai}: +${Math.round((t.kl/t.prev-1)*100)}% so với chuyến trước`}));
- const list=[...flagged,...alerts].filter(a=>!done.includes(a.id));
- const kpi=[['Giá trị hợp đồng đang chạy',total.toLocaleString('vi-VN')+' tỷ'],['Tiến độ trung bình 3 công trình',avg.toFixed(1).replace('.',',')+'%'],['Phiếu cân/vật tư đối chiếu hôm nay',124+tickets.filter(t=>t.ngay==='30/12').length],['Cảnh báo chờ Giám đốc duyệt',list.length]];
- return <div className="space-y-4">
+ const kpi=[['Giá trị hợp đồng đang chạy',total.toLocaleString('vi-VN')+' tỷ'],['Tiến độ trung bình 3 công trình',avg.toFixed(1).replace('.',',')+'%'],['Phiếu cân/vật tư đối chiếu hôm nay',124+tickets.filter(t=>t.ngay==='30/12').length],['Cảnh báo & yêu cầu chờ duyệt',pending]];
+ const tabs=<div className="flex flex-wrap gap-2">{['Điều hành','Mô phỏng Rủi ro & Chi phí'].map((n,i)=><button key={n} className={sim===!!i?'btn':'chip'} onClick={()=>setSim(!!i)}>{n}</button>)}</div>;
+ if(sim)return <div className="space-y-4">{tabs}<Simulator/></div>;
+ return <div className="space-y-4">{tabs}
   <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">{kpi.map(([l,v],i)=><div key={l} className={'card '+(i===3?'!border-warn !bg-amber-50':'')}><p className="text-sm text-slate-500">{l}</p><p className="text-2xl font-bold mt-1">{v}</p></div>)}</div>
+  <Approvals items={approvals} decide={decide}/>
   <div className="grid xl:grid-cols-3 gap-4">
    <div className="card xl:col-span-2"><h2 className="font-semibold mb-2">Tiến độ thực tế và kế hoạch (%)</h2><R height={260}><ComposedChart data={build}><XAxis dataKey="short"/><YAxis domain={[0,100]}/><Tooltip/><Legend/><Bar dataKey="real" name="Thực tế" fill="#2563EB" barSize={40}/><Line dataKey="plan" name="Kế hoạch" stroke="#F59E0B" strokeWidth={3}/></ComposedChart></R></div>
    <div className="card"><h2 className="font-semibold">Cơ cấu chi phí (%)</h2><R height={260}><PieChart><Pie data={costs} dataKey="value" innerRadius={45} outerRadius={80}>{costs.map((c,i)=><Cell key={c.name} fill={colors[i]}/>)}</Pie><Tooltip/><Legend/></PieChart></R></div>

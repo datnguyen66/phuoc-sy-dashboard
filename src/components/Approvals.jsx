@@ -1,0 +1,3 @@
+export default function Approvals({items,decide}){return <div className="card"><h2 className="font-semibold mb-2">Chờ Giám đốc Phê duyệt</h2>
+{items.map(a=><div key={a.id} className="flex flex-wrap items-center gap-2 border-t py-2 text-sm"><p className="mr-auto"><b>{a.title}</b><br/><span className="text-slate-500">{a.detail}</span></p>
+{a.status?<span className="font-semibold text-tech">{a.status}</span>:<><button className="btn !py-1.5" onClick={()=>decide(a.id,'Đã phê duyệt')}>Phê duyệt</button><button className="chip" onClick={()=>decide(a.id,'Chờ giải trình')}>Yêu cầu giải trình</button></>}</div>)}</div>}

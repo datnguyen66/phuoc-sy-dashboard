@@ -29,3 +29,12 @@ export const roadmap=[
 ['Tháng 1','Ngày 1-30','Số hóa báo cáo Zalo & chuẩn hóa dữ liệu vật tư',['Khảo sát quy trình công trường, kế toán','Mẫu báo cáo ngày và danh mục vật tư thống nhất','Thí điểm AI tổng hợp nhật ký tại 1 dự án'],'Đo được: tỷ lệ báo cáo nộp đúng hạn'],
 ['Tháng 2','Ngày 31-60','Thử nghiệm OCR phiếu cân & AI tra cứu hợp đồng',['Đối chiếu OCR song song với nhập tay','Nạp hồ sơ, hợp đồng vào kho tra cứu có trích dẫn','Chốt ngưỡng cảnh báo cùng kế toán'],'Đo được: tỷ lệ đọc đúng phiếu cân'],
 ['Tháng 3','Ngày 61-90','Hoàn thiện Dashboard điều hành & phân quyền',['Kết nối số liệu tiến độ, chi phí, cảnh báo','Phân quyền theo vai trò, nhật ký truy cập','Đào tạo người dùng, bàn giao tài liệu'],'Đo được: thời gian lập báo cáo cho Giám đốc']];
+export const sites=[
+{id:'dg',x:110,y:330,level:'ok',boss:'Nguyễn Văn Hải',crew:24,gear:3,cam:true},
+{id:'sl',x:330,y:215,level:'warn',boss:'Trần Quốc Bảo',crew:15,gear:10,cam:true},
+{id:'lx',x:420,y:300,level:'ok',boss:'Lê Minh Tuấn',crew:18,gear:4,cam:true},
+{id:'vl',x:215,y:120,level:'bad',boss:'Phạm Đức Long',crew:31,gear:17}];
+export const approvalsSeed=[
+{id:'a1',title:'Phiếu cân đá PC-3012-044 lệch 12%',detail:'Xe 73C-058.31, dự án Đường liên xã'},
+{id:'a2',title:'Đề xuất điều động 2 xe ben sang mũi số 3',detail:'Chỉ huy trưởng San lấp KCN đề nghị'},
+{id:'a3',title:'Tạm ứng dầu diesel khẩn cấp',detail:'1.500 lít cho mỏ vật liệu'}];

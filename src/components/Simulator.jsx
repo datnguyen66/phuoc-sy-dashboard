@@ -1,0 +1,8 @@
+import {useState} from 'react';
+const sliders=[['Ngày thời tiết xấu / gián đoạn',0,15,' ngày'],['Biến động giá dầu diesel',-10,25,'%'],['Hao hụt vật tư ngoài định mức',0,10,'%']];
+export default function Simulator(){
+ const [v,setV]=useState([0,0,0]),[d,f,w]=v;
+ const cost=d*0.18+f*0.09+w*0.87,delay=Math.round(d*0.8+Math.max(f-10,0)*0.1+w*0.3);
+ const [risk,color,tip]=delay>=8||cost>=4?['Cao','text-red-500','Họp khẩn, rà soát điều khoản phạt và chuẩn bị hồ sơ xin gia hạn.']:delay>=3||cost>=1.5?['Trung bình','text-amber-500','Tăng ca mũi trọng yếu, chốt giá dầu và siết đối chiếu vật tư.']:['Thấp','text-emerald-500','Duy trì kế hoạch, theo dõi hằng tuần.'];
+ return <div className="grid lg:grid-cols-2 gap-4"><div className="card space-y-6">{sliders.map(([l,min,max,u],i)=><label key={l} className="block text-sm"><span className="flex justify-between"><span>{l}</span><b>{v[i]}{u}</b></span><input type="range" className="w-full accent-blue-600" min={min} max={max} value={v[i]} onChange={e=>setV(v.map((x,j)=>j===i?+e.target.value:x))}/></label>)}</div>
+ <div className="card space-y-4" aria-live="polite">{[['Chi phí phát sinh ước tính',cost.toFixed(2).replace('.',',')+' tỷ VNĐ',''],['Dự kiến trễ tiến độ',delay+' ngày',''],['Mức độ rủi ro hợp đồng',risk,color]].map(([l,x,c])=><div key={l}><p className="text-sm text-slate-500">{l}</p><p className={'text-4xl font-bold tabular-nums '+c}>{x}</p></div>)}<p className="border-t pt-3 text-sm"><b>AI gợi ý:</b> {tip}</p><p className="text-xs text-slate-500">Hệ số minh họa: 0,18 tỷ/ngày gián đoạn; 0,09 tỷ/1% giá dầu; 0,87 tỷ/1% hao hụt.</p></div></div>}
